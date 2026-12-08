@@ -535,7 +535,7 @@
 
     const INFO_CONTENT = {
       whatsnew: {
-        title: "What's New in ACBot v2.3.7",
+        title: "What's New in ACBot v2.4.5",
         body: `
           <p><strong class="text-white">Improved Town Hall & Sprite Vision:</strong> Faster collector recognition, refined dead-base detection, and updated hero equipment upgrade handling.</p>
           <p><strong class="text-white">Builder Base & Multi-Account Rotation:</strong> Smoother root profile switching across up to 100 accounts with improved emulator crash recovery on LDPlayer 9 and MuMu 12.</p>
