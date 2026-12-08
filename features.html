@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Features — ACBot</title>
+  <meta name="description" content="Farming, upgrades, walls, Builder Base, donations, raids and war across up to 100 accounts on Windows with LDPlayer 9 or MuMu 12." />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS Play CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            obsidian: '#070312',
+            velvet: '#0F0722',
+            violetGlow: '#A855F7',
+            orchid: '#C084FC',
+            champagne: '#F5B942',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    @property --beam-angle {
+      syntax: '<angle>';
+      initial-value: 0deg;
+      inherits: false;
+    }
+
+    :root {
+      --bg-base: #070312;
+      --violet: #A855F7;
+      --orchid: #C084FC;
+      --gold: #F5B942;
+      --border-soft: rgba(255, 255, 255, 0.08);
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-base);
+      color: #F5F2FF;
+      overflow-x: clip;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    section[id] {
+      scroll-margin-top: 88px;
+    }
+
+    /* Fixed full-viewport particle & aurora canvas */
+    #fx-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Top 2px scroll progress laser */
+    #scroll-laser {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 2px;
+      width: 0%;
+      z-index: 60;
+      background: linear-gradient(90deg, #7C3AED, #C084FC, #F5B942);
+      box-shadow: 0 0 12px rgba(168, 85, 247, 0.9);
+      pointer-events: none;
+      transition: width 40ms linear;
+    }
+
+    /* Pulsing ambient halos */
+    @keyframes pulseHalo {
+      0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.42; }
+      50% { transform: translate(-50%, -50%) scale(1.12); opacity: 0.68; }
+    }
+    .ambient-halo {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(110px);
+      pointer-events: none;
+      animation: pulseHalo 7s ease-in-out infinite;
+    }
+
+    @keyframes beaconPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(168, 85, 247, 0.75); }
+      60% { box-shadow: 0 0 0 8px rgba(168, 85, 247, 0); }
+    }
+    .beacon-dot {
+      animation: beaconPulse 2.2s ease-out infinite;
+    }
+
+    /* Glass cards + radial hover spotlight */
+    .glass-card {
+      position: relative;
+      background: linear-gradient(160deg, rgba(24, 12, 48, 0.72), rgba(11, 5, 26, 0.86));
+      border: 1px solid rgba(192, 132, 252, 0.14);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      transition: border-color 0.3s ease, transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s ease;
+    }
+    .glass-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+      background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), rgba(168, 85, 247, 0.16), transparent 65%);
+    }
+    .glass-card:hover::before {
+      opacity: 1;
+    }
+    .glass-card:hover {
+      border-color: rgba(192, 132, 252, 0.38);
+      box-shadow: 0 18px 48px -18px rgba(124, 58, 237, 0.35);
+    }
+    .glass-card.pipeline-active {
+      border-color: rgba(245, 185, 66, 0.65);
+      box-shadow: 0 0 32px -6px rgba(168, 85, 247, 0.45);
+    }
+
+    /* Orbiting conic border beam for Pro Card */
+    @keyframes spinBeam {
+      to { --beam-angle: 360deg; }
+    }
+    .pro-beam-wrap {
+      position: relative;
+      border-radius: 1.5rem;
+      padding: 1.5px;
+      background: conic-gradient(
+        from var(--beam-angle),
+        rgba(168, 85, 247, 0.18) 0deg,
+        rgba(168, 85, 247, 0.18) 210deg,
+        #A855F7 270deg,
+        #F5B942 325deg,
+        rgba(168, 85, 247, 0.18) 360deg
+      );
+      animation: spinBeam 5.5s linear infinite;
+      box-shadow: 0 24px 64px -20px rgba(124, 58, 237, 0.55);
+    }
+
+    /* Magnetic shimmer CTA button */
+    .btn-shimmer {
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease;
+    }
+    .btn-shimmer::after {
+      content: "";
+      position: absolute;
+      top: -40%;
+      left: -120%;
+      width: 60%;
+      height: 180%;
+      transform: skewX(-24deg);
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.32), transparent);
+      transition: left 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+      pointer-events: none;
+    }
+    .btn-shimmer:hover::after {
+      left: 150%;
+    }
+    .btn-shimmer:hover {
+      box-shadow: 0 0 28px rgba(168, 85, 247, 0.55);
+    }
+
+    /* Scroll reveal (guaranteed visible fallback via JS) */
+    .reveal {
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1), transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* True vertical odometer digit reel */
+    .odo-digit {
+      display: inline-block;
+      height: 1.2em;
+      line-height: 1.2em;
+      overflow: hidden;
+      vertical-align: bottom;
+    }
+    .odo-strip {
+      display: flex;
+      flex-direction: column;
+      transform: translateY(0);
+      transition: transform 1.15s cubic-bezier(0.16, 1, 0.3, 1);
+      will-change: transform;
+    }
+    .odo-strip span {
+      height: 1.2em;
+      line-height: 1.2em;
+      display: block;
+      text-align: center;
+    }
+
+    /* Dual-row infinite strategy marquee */
+    .marquee-mask {
+      mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+    }
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      gap: 0.75rem;
+      will-change: transform;
+    }
+
+    /* Animated SVG flow strokes */
+    .svg-flow-base {
+      stroke: rgba(192, 132, 252, 0.22);
+      stroke-width: 2;
+      fill: none;
+    }
+    .svg-flow-energy {
+      stroke: url(#purpleGoldGrad);
+      stroke-width: 2.5;
+      fill: none;
+      stroke-dasharray: 14 220;
+      animation: flowDash 3.2s linear infinite;
+    }
+    @keyframes flowDash {
+      from { stroke-dashoffset: 234; }
+      to { stroke-dashoffset: 0; }
+    }
+    .svg-node {
+      cursor: pointer;
+      transition: transform 0.25s ease;
+    }
+    .svg-node circle.node-ring {
+      transition: stroke 0.25s ease, filter 0.25s ease;
+    }
+    .svg-node.active circle.node-ring {
+      stroke: #F5B942;
+      filter: drop-shadow(0 0 10px rgba(245, 185, 66, 0.7));
+    }
+
+    /* Pure CSS Grid Accordion & Expandable Matrix */
+    .grid-collapse {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.38s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .grid-collapse.open {
+      grid-template-rows: 1fr;
+    }
+    .grid-collapse > div {
+      overflow: hidden;
+    }
+
+    /* 3D tilt wrapper */
+    .tilt-card {
+      transform-style: preserve-3d;
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* Hero 3D orbital rings */
+    @keyframes orbitSpin {
+      from { transform: translate(-50%, -50%) rotateX(70deg) rotateZ(0deg); }
+      to { transform: translate(-50%, -50%) rotateX(70deg) rotateZ(360deg); }
+    }
+    .hero-orbit {
+      position: absolute;
+      left: 50%;
+      top: 52%;
+      border-radius: 9999px;
+      border: 1px solid rgba(168, 85, 247, 0.16);
+      pointer-events: none;
+      animation: orbitSpin 28s linear infinite;
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 80;
+      transform: translateY(16px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    #toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Modal transitions */
+    .modal-backdrop {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .modal-panel {
+      transform: scale(0.95) translateY(10px);
+      transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .modal-backdrop.open .modal-panel {
+      transform: scale(1) translateY(0);
+    }
+  </style>
+<link rel="stylesheet" href="./pages.css" /></head>
+<body data-page="features" class="font-sans selection:bg-purple-500/35 selection:text-white">
+
+  <!-- Top Scroll Progress Laser -->
+  <div id="scroll-laser"></div>
+
+  <!-- Full-Viewport Interactive Parallax & Cursor Trail Canvas -->
+  <canvas id="fx-canvas" aria-hidden="true"></canvas>
+
+  <!-- =====================================================================
+       FIXED 68px 3-COLUMN HEADER
+  ===================================================================== -->
+  <header class="fixed top-0 inset-x-0 h-[68px] z-40 bg-[#070312]/80 backdrop-blur-xl border-b border-white/[0.08]">
+    <div class="max-w-6xl mx-auto h-full px-4 sm:px-6 grid grid-cols-2 lg:grid-cols-[1fr_auto_1fr] items-center gap-4">
+
+      <!-- Left: Brand -->
+      <a href="./index.html" class="flex items-center gap-2.5 justify-self-start group">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-purple-500 via-fuchsia-500 to-amber-400 p-[1.5px] shadow-lg shadow-purple-600/30">
+          <div class="w-full h-full rounded-[7px] bg-[#0B041B] flex items-center justify-center">
+            <svg class="w-4 h-4 text-purple-300 group-hover:text-amber-300 transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M12 2L3 7l9 5 9-5-9-5z"/><path d="M3 17l9 5 9-5"/><path d="M3 12l9 5 9-5"/>
+            </svg>
+          </div>
+        </div>
+        <span class="font-display font-extrabold text-lg tracking-tight text-white">ACBot</span>
+        <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-mono font-medium bg-purple-500/15 text-purple-300 border border-purple-400/25">v2.3.7</span>
+      </a>
+
+      <!-- Center: Nav Links -->
+      <nav class="hidden lg:flex items-center justify-center gap-7 text-sm font-medium text-purple-100/75">
+        <a href="./features.html" class="hover:text-white transition-colors" aria-current="page">Features</a>
+        <a href="./download.html" class="hover:text-white transition-colors">Download</a>
+        <a href="./pricing.html" class="hover:text-white transition-colors">Pricing</a>
+        <a href="./reviews.html" class="hover:text-white transition-colors">Reviews</a>
+        <a href="./guides.html" class="hover:text-white transition-colors">Guides</a>
+        <a href="./faq.html" class="hover:text-white transition-colors">FAQ</a>
+      </nav>
+
+      <!-- Right: Discord + Download Free + Mobile Menu -->
+      <div class="flex items-center gap-2.5 justify-self-end">
+        <a
+          data-discord-link
+          href="https://discord.gg/Mz9rzQZZYw"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-purple-100/85 hover:text-white bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.09] transition-all"
+        >
+          <svg class="w-4 h-4 text-[#8B9DFF]" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/>
+          </svg>
+          Discord
+        </a>
+
+        <a
+          data-basic-download
+          href="https://www.mediafire.com/file/mqv3ezsc2klzz93/ACBot_Basic_v1.7.3.zip/file"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn-shimmer magnetic inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold text-white bg-gradient-to-r from-purple-600 to-fuchsia-600 border border-purple-400/35"
+        >
+          Download Free
+        </a>
+
+        <!-- Mobile Menu Toggle -->
+        <button id="mobile-menu-btn" type="button" aria-label="Toggle Menu" class="lg:hidden p-2 rounded-lg bg-white/[0.05] border border-white/[0.1] text-purple-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Navigation Drawer -->
+  <div id="mobile-drawer" class="fixed top-[68px] inset-x-0 z-30 bg-[#0B041B]/95 backdrop-blur-2xl border-b border-purple-400/15 hidden lg:hidden">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex flex-col gap-1 text-sm font-medium text-purple-100/85">
+      <a href="./features.html" class="mobile-nav-link px-3 py-2.5 rounded-lg hover:bg-white/[0.06]" aria-current="page">Features</a>
+      <a href="./download.html" class="mobile-nav-link px-3 py-2.5 rounded-lg hover:bg-white/[0.06]">Download</a>
+      <a href="./pricing.html" class="mobile-nav-link px-3 py-2.5 rounded-lg hover:bg-white/[0.06]">Pricing</a>
+      <a href="./reviews.html" class="mobile-nav-link px-3 py-2.5 rounded-lg hover:bg-white/[0.06]">Reviews</a>
+      <a href="./guides.html" class="mobile-nav-link px-3 py-2.5 rounded-lg hover:bg-white/[0.06]">Guides</a>
+      <a href="./faq.html" class="mobile-nav-link px-3 py-2.5 rounded-lg hover:bg-white/[0.06]">FAQ</a>
+      <div class="pt-3 mt-2 border-t border-white/[0.08] flex flex-col gap-2">
+        <a data-discord-link href="https://discord.gg/Mz9rzQZZYw" target="_blank" rel="noopener noreferrer" class="w-full text-center py-2.5 rounded-lg bg-white/[0.06] border border-white/[0.1] text-white font-semibold">
+          Join Discord Community ↗
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MAIN CONTENT
+  ===================================================================== -->
+  <main id="main-content" class="relative z-10 pt-[68px]"><div class="max-w-6xl mx-auto px-4 sm:px-6 pt-8 text-sm text-purple-200/60"><a href="./index.html" class="hover:text-white">Home</a><span class="mx-3" aria-hidden="true">/</span><span aria-current="page">Features</span></div><section id="features" class="py-20 sm:py-28 border-t border-white/[0.06]">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="text-center max-w-2xl mx-auto mb-14 reveal">
+          <span class="text-xs font-semibold uppercase tracking-[0.18em] text-purple-400">Features</span>
+          <h1 class="font-display font-extrabold text-3xl sm:text-5xl text-white mt-3 tracking-tight scramble-on-scroll" data-text="Everything your village needs.">
+            Everything your village needs.
+          </h1>
+          <p class="mt-4 text-sm sm:text-base text-purple-100/70">
+            Pick what to automate per account. Each village runs on its own loot filters, upgrade lists, and schedules.
+          </p>
+        </div>
+
+        <!-- Desktop 4-Node Computer-Vision Pipeline SVG -->
+        <div class="hidden md:block mb-12 reveal">
+          <div class="rounded-2xl glass-card px-6 py-7">
+            <svg viewBox="0 0 1000 130" class="w-full h-auto overflow-visible" aria-label="ACBot Automation Pipeline">
+              <defs>
+                <linearGradient id="purpleGoldGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#A855F7" />
+                  <stop offset="50%" stop-color="#E879F9" />
+                  <stop offset="100%" stop-color="#F5B942" />
+                </linearGradient>
+              </defs>
+
+              <!-- Connecting paths centered mathematically at x = 125, 375, 625, 875 -->
+              <line x1="155" y1="48" x2="345" y2="48" class="svg-flow-base" />
+              <line x1="155" y1="48" x2="345" y2="48" class="svg-flow-energy" />
+              <line x1="405" y1="48" x2="595" y2="48" class="svg-flow-base" />
+              <line x1="405" y1="48" x2="595" y2="48" class="svg-flow-energy" style="animation-delay: -1.0s;" />
+              <line x1="655" y1="48" x2="845" y2="48" class="svg-flow-base" />
+              <line x1="655" y1="48" x2="845" y2="48" class="svg-flow-energy" style="animation-delay: -2.0s;" />
+
+              <!-- Node 1 -->
+              <g class="svg-node active" data-pipe="1" transform="translate(125, 48)">
+                <circle r="28" fill="#120729" stroke="#A855F7" stroke-width="2" class="node-ring" />
+                <text y="5" text-anchor="middle" fill="#E9D5FF" font-size="13" font-family="JetBrains Mono" font-weight="600">01</text>
+                <text y="52" text-anchor="middle" fill="#FFFFFF" font-size="13" font-family="Inter" font-weight="600">Screen Capture</text>
+                <text y="70" text-anchor="middle" fill="#B8A9D9" font-size="11" font-family="Inter">External emulator read</text>
+              </g>
+
+              <!-- Node 2 -->
+              <g class="svg-node" data-pipe="2" transform="translate(375, 48)">
+                <circle r="28" fill="#120729" stroke="#A855F7" stroke-width="2" class="node-ring" />
+                <text y="5" text-anchor="middle" fill="#E9D5FF" font-size="13" font-family="JetBrains Mono" font-weight="600">02</text>
+                <text y="52" text-anchor="middle" fill="#FFFFFF" font-size="13" font-family="Inter" font-weight="600">Sprite Vision</text>
+                <text y="70" text-anchor="middle" fill="#B8A9D9" font-size="11" font-family="Inter">Loot & dead-base check</text>
+              </g>
+
+              <!-- Node 3 -->
+              <g class="svg-node" data-pipe="3" transform="translate(625, 48)">
+                <circle r="28" fill="#120729" stroke="#A855F7" stroke-width="2" class="node-ring" />
+                <text y="5" text-anchor="middle" fill="#E9D5FF" font-size="13" font-family="JetBrains Mono" font-weight="600">03</text>
+                <text y="52" text-anchor="middle" fill="#FFFFFF" font-size="13" font-family="Inter" font-weight="600">Strategy Engine</text>
+                <text y="70" text-anchor="middle" fill="#B8A9D9" font-size="11" font-family="Inter">8 armies + upgrade queue</text>
+              </g>
+
+              <!-- Node 4 -->
+              <g class="svg-node" data-pipe="4" transform="translate(875, 48)">
+                <circle r="28" fill="#120729" stroke="#A855F7" stroke-width="2" class="node-ring" />
+                <text y="5" text-anchor="middle" fill="#E9D5FF" font-size="13" font-family="JetBrains Mono" font-weight="600">04</text>
+                <text y="52" text-anchor="middle" fill="#FFFFFF" font-size="13" font-family="Inter" font-weight="600">Humanized Input</text>
+                <text y="70" text-anchor="middle" fill="#B8A9D9" font-size="11" font-family="Inter">Natural breaks & recovery</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Mobile Stacked Pipeline Pills -->
+        <div class="grid grid-cols-2 gap-2.5 mb-8 md:hidden reveal">
+          <div class="px-3.5 py-2.5 rounded-xl glass-card text-xs font-medium text-purple-100"><span class="font-mono text-amber-300 mr-1.5">01</span>Screen Capture</div>
+          <div class="px-3.5 py-2.5 rounded-xl glass-card text-xs font-medium text-purple-100"><span class="font-mono text-amber-300 mr-1.5">02</span>Sprite Vision</div>
+          <div class="px-3.5 py-2.5 rounded-xl glass-card text-xs font-medium text-purple-100"><span class="font-mono text-amber-300 mr-1.5">03</span>Strategy Engine</div>
+          <div class="px-3.5 py-2.5 rounded-xl glass-card text-xs font-medium text-purple-100"><span class="font-mono text-amber-300 mr-1.5">04</span>Humanized Input</div>
+        </div>
+
+        <!-- 6 Official Feature Cards (Synced with Pipeline Nodes + Clamped Desktop Parallax) -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          <article class="glass-card rounded-2xl p-6 reveal parallax-col" data-parallax-dir="-1" data-pipe-target="2">
+            <div class="flex items-center justify-between mb-4">
+              <span class="px-2.5 py-1 rounded-md text-[11px] font-mono font-semibold bg-purple-500/15 text-purple-300 border border-purple-400/25">Farming</span>
+              <span class="text-xs font-mono text-purple-300/60">01</span>
+            </div>
+            <h3 class="font-display font-bold text-lg text-white">Smart attacks</h3>
+            <p class="mt-2.5 text-sm text-purple-100/70 leading-relaxed">
+              8 army strategies, configurable loot filters, end battle on stars or percentage, and automatic redeployment for missed troops.
+            </p>
+          </article>
+
+          <article class="glass-card rounded-2xl p-6 reveal parallax-col" data-parallax-dir="1" data-pipe-target="3">
+            <div class="flex items-center justify-between mb-4">
+              <span class="px-2.5 py-1 rounded-md text-[11px] font-mono font-semibold bg-amber-500/15 text-amber-300 border border-amber-400/25">Progress</span>
+              <span class="text-xs font-mono text-purple-300/60">02</span>
+            </div>
+            <h3 class="font-display font-bold text-lg text-white">Upgrades & walls</h3>
+            <p class="mt-2.5 text-sm text-purple-100/70 leading-relaxed">
+              Priority lists or suggested upgrades, lab research, pets, hero equipment, Rush TH mode, and automatic wall placement & dumps.
+            </p>
+          </article>
+
+          <article class="glass-card rounded-2xl p-6 reveal parallax-col" data-parallax-dir="-1" data-pipe-target="3">
+            <div class="flex items-center justify-between mb-4">
+              <span class="px-2.5 py-1 rounded-md text-[11px] font-mono font-semibold bg-purple-500/15 text-purple-300 border border-purple-400/25">Builder Base</span>
+              <span class="text-xs font-mono text-purple-300/60">03</span>
+            </div>
+            <h3 class="font-display font-bold text-lg text-white">Runs both villages</h3>
+            <p class="mt-2.5 text-sm text-purple-100/70 leading-relaxed">
+              Automates Builder Base battles, building upgrades, Star Lab research, wall upgrades, obstacle clearing, and Rush BH progression.
+            </p>
+          </article>
+
+          <article class="glass-card rounded-2xl p-6 reveal parallax-col" data-parallax-dir="1" data-pipe-target="3">
+            <div class="flex items-center justify-between mb-4">
+              <span class="px-2.5 py-1 rounded-md text-[11px] font-mono font-semibold bg-fuchsia-500/15 text-fuchsia-300 border border-fuchsia-400/25">Clan</span>
+              <span class="text-xs font-mono text-purple-300/60">04</span>
+            </div>
+            <h3 class="font-display font-bold text-lg text-white">Donate, war, raid</h3>
+            <p class="mt-2.5 text-sm text-purple-100/70 leading-relaxed">
+              Donation modes including speed donate, Clan Games completion, Capital Raids, scripted war and CWL attacks, plus auto war start.
+            </p>
+          </article>
+
+          <article class="glass-card rounded-2xl p-6 reveal parallax-col" data-parallax-dir="-1" data-pipe-target="1">
+            <div class="flex items-center justify-between mb-4">
+              <span class="px-2.5 py-1 rounded-md text-[11px] font-mono font-semibold bg-purple-500/15 text-purple-300 border border-purple-400/25">Accounts</span>
+              <span class="text-xs font-mono text-purple-300/60">05</span>
+            </div>
+            <h3 class="font-display font-bold text-lg text-white">Up to 100 villages</h3>
+            <p class="mt-2.5 text-sm text-purple-100/70 leading-relaxed">
+              Rotate automatically by timer, full storages, or busy builders. Includes fast root profile swap and automated account workflows.
+            </p>
+          </article>
+
+          <article class="glass-card rounded-2xl p-6 reveal parallax-col" data-parallax-dir="1" data-pipe-target="4">
+            <div class="flex items-center justify-between mb-4">
+              <span class="px-2.5 py-1 rounded-md text-[11px] font-mono font-semibold bg-amber-500/15 text-amber-300 border border-amber-400/25">Hands-off</span>
+              <span class="text-xs font-mono text-purple-300/60">06</span>
+            </div>
+            <h3 class="font-display font-bold text-lg text-white">Runs unattended</h3>
+            <p class="mt-2.5 text-sm text-purple-100/70 leading-relaxed">
+              Automatic recovery after emulator or game crashes, active hour schedules, humanized break intervals, and custom end conditions.
+            </p>
+          </article>
+        </div>
+
+        <!-- Dual-Row Velocity-Reactive Infinite Strategy Marquee -->
+        <div class="mt-14 reveal">
+          <div class="flex items-center justify-between mb-4">
+            <span class="text-xs font-mono uppercase tracking-[0.15em] text-purple-300/75">8 Built-In Attack Strategies</span>
+            <span class="text-xs text-purple-200/50 hidden sm:inline">Scroll to accelerate · Hover to pause</span>
+          </div>
+          <div class="marquee-mask overflow-hidden space-y-3 py-1" id="strategy-marquee">
+            <div class="marquee-track" id="marquee-row-1"></div>
+            <div class="marquee-track" id="marquee-row-2"></div>
+          </div>
+        </div>
+      </div>
+    </section></main>
+
+  <!-- =====================================================================
+       FOOTER
+  ===================================================================== -->
+  <footer class="relative z-10 border-t border-white/[0.08] bg-[#05020D]/90">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-10 flex flex-col gap-6">
+      <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+        <div class="flex items-center gap-2.5">
+          <span class="font-display font-extrabold text-base text-white">ACBot</span>
+          <span class="text-xs text-purple-200/50">© 2026 ACBot.site</span>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-5 text-xs font-medium text-purple-200/70">
+          <a    href="./whatsnew.html"  class="hover:text-white transition-colors">What's New</a>
+          <a    href="./guides.html"  class="hover:text-white transition-colors">Guides</a>
+          <a    href="./terms.html"  class="hover:text-white transition-colors">Terms</a>
+          <a    href="./privacy.html"  class="hover:text-white transition-colors">Privacy</a>
+          <a    href="./refund.html"  class="hover:text-white transition-colors">Refund Policy</a>
+          <a    href="./support.html"  class="hover:text-white transition-colors">Support</a>
+          <a data-discord-link href="https://discord.gg/Mz9rzQZZYw" target="_blank" rel="noopener noreferrer" class="text-purple-300 hover:text-amber-300 transition-colors">Discord ↗</a>
+        </div>
+      </div>
+
+      <div class="pt-5 border-t border-white/[0.06] flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-purple-200/45">
+        <p class="text-center sm:text-left">
+          ACBot.site is an independent third-party tool and is not affiliated with, endorsed, sponsored, or specifically approved by Supercell.
+        </p>
+        <button
+          type="button"
+          id="copy-invite-btn"
+          onclick="copyDiscordInvite()"
+          class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/[0.04] hover:bg-purple-500/20 border border-white/[0.09] text-purple-200/80 hover:text-white transition-all font-mono"
+        >
+          <span id="copy-invite-label">Copy Invite (discord.gg/Mz9rzQZZYw)</span>
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =====================================================================
+       PRO CHECKOUT MODAL (Connect PRO_CHECKOUT_URL in CONFIG for live billing)
+  ===================================================================== -->
+  <div id="checkout-modal" class="modal-backdrop fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="modal-panel w-full max-w-md rounded-3xl glass-card p-6 sm:p-7 border-purple-400/35">
+      <div class="flex items-center justify-between mb-5">
+        <div>
+          <span class="text-[11px] font-mono uppercase tracking-wider text-amber-300">ACBot Pro License</span>
+          <h3 class="font-display font-bold text-xl text-white mt-0.5">Instant License Access</h3>
+        </div>
+        <button type="button" onclick="closeModal('checkout-modal')" class="w-8 h-8 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] text-purple-200 flex items-center justify-center">✕</button>
+      </div>
+
+      <form id="checkout-form" class="space-y-4">
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" id="modal-plan-weekly" onclick="selectModalPlan('weekly')" class="p-3 rounded-xl border text-left transition-all border-purple-400 bg-purple-500/20">
+            <div class="text-xs text-purple-200">7 Days</div>
+            <div class="font-display font-bold text-lg text-white">$5 <span class="text-xs font-normal text-purple-200/70">/ wk</span></div>
+          </button>
+          <button type="button" id="modal-plan-monthly" onclick="selectModalPlan('monthly')" class="p-3 rounded-xl border text-left transition-all border-white/[0.1] bg-white/[0.03]">
+            <div class="text-xs text-amber-300">30 Days · Save 50%</div>
+            <div class="font-display font-bold text-lg text-white">$10 <span class="text-xs font-normal text-purple-200/70">/ mo</span></div>
+          </button>
+        </div>
+
+        <div>
+          <label for="buyer-email" class="block text-xs font-medium text-purple-200/80 mb-1.5">Delivery Email or Discord Username</label>
+          <input id="buyer-email" type="text" required placeholder="you@example.com or @username" class="w-full px-3.5 py-2.5 rounded-xl bg-[#070312]/90 border border-white/[0.14] focus:border-purple-400 outline-none text-sm text-white placeholder-purple-300/35" />
+        </div>
+
+        <button type="submit" class="btn-shimmer w-full py-3.5 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-purple-600 via-fuchsia-600 to-amber-500 border border-amber-300/35">
+          Continue to Pro Access →
+        </button>
+
+        <div id="checkout-result" class="hidden rounded-2xl p-4 bg-purple-950/60 border border-amber-400/35 space-y-2.5">
+          <div class="text-xs font-medium text-amber-300">Order Reference / Demo Key Generated</div>
+          <div class="flex items-center justify-between gap-2 bg-black/50 px-3 py-2 rounded-lg border border-white/[0.1]">
+            <code id="generated-key" class="font-mono text-xs sm:text-sm text-white tracking-wider">ACBOT-PRO-XXXX-XXXX</code>
+            <button type="button" onclick="copyGeneratedKey()" class="text-xs font-semibold text-purple-300 hover:text-white">Copy</button>
+          </div>
+          <p class="text-[11px] text-purple-200/75 leading-relaxed">
+            Need to pay via Crypto, Card, or UPI? Open a ticket on <a data-discord-link href="https://discord.gg/Mz9rzQZZYw" target="_blank" rel="noopener noreferrer" class="text-amber-300 underline">Discord ↗</a> for instant activation.
+          </p>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       DYNAMIC INFO / SUBPAGE MODAL (What's New, Guide, Terms, Privacy, etc.)
+  ===================================================================== -->
+  <div id="info-modal" class="modal-backdrop fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="modal-panel w-full max-w-lg max-h-[82vh] flex flex-col rounded-3xl glass-card border-purple-400/30 overflow-hidden">
+      <div class="px-6 py-5 border-b border-white/[0.08] flex items-center justify-between">
+        <h3 id="info-modal-title" class="font-display font-bold text-lg text-white">Information</h3>
+        <button type="button" onclick="closeModal('info-modal')" class="w-8 h-8 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] text-purple-200 flex items-center justify-center">✕</button>
+      </div>
+      <div id="info-modal-body" class="p-6 overflow-y-auto text-sm text-purple-100/80 space-y-3.5 leading-relaxed"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="px-4 py-2.5 rounded-xl bg-[#160A33] border border-amber-400/40 shadow-xl shadow-purple-900/50 text-xs font-semibold text-white flex items-center gap-2">
+    <span class="w-2 h-2 rounded-full bg-amber-300"></span>
+    <span id="toast-msg">Copied!</span>
+  </div>
+
+  <!-- =====================================================================
+       APPLICATION SCRIPT
+  ===================================================================== -->
+  <script src="./site.js" defer></script>
+</body>
+</html>

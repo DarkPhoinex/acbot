@@ -1,0 +1,5 @@
+@view-transition { navigation: auto; }
+nav a[aria-current="page"], .mobile-nav-link[aria-current="page"] {color:#F5B942; background:rgba(168,85,247,.1); border-radius:6px;}
+a:focus-visible,button:focus-visible {outline:2px solid #F5B942;outline-offset:5px;}
+main {min-height:65vh;}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}*,*::before,*::after{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}#fx-canvas{display:none}}
