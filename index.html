@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#080a0f" />
+    <meta
+      name="description"
+      content="ACbot — a more intelligent interface between intent and action."
+    />
+    <title>ACbot — The human edge, amplified.</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div class="noise" aria-hidden="true"></div>
+    <div class="progress"><span></span></div>
+    <canvas id="scene" aria-hidden="true"></canvas>
+
+    <header class="site-header">
+      <a class="brand" href="#top" aria-label="ACbot home">
+        <span class="brand-mark"><i></i><i></i><i></i></span>
+        <span>AC<span class="brand-soft">bot</span></span>
+      </a>
+      <nav class="desktop-nav" aria-label="Primary navigation">
+        <a href="#signal">The signal</a>
+        <a href="#system">The system</a>
+        <a href="#contact">Connect</a>
+      </nav>
+      <a class="header-cta" href="#contact"><span>Start a conversation</span><b>↗</b></a>
+    </header>
+
+    <main id="top">
+      <section class="hero section-panel" data-scene="0">
+        <div class="hero-copy reveal">
+          <p class="eyebrow"><span class="status-dot"></span> Adaptive intelligence / 01</p>
+          <h1>Move from<br /><em>signal</em> to <span>self.</span></h1>
+          <p class="hero-intro">
+            ACbot gives ambitious teams a calmer interface to complexity — turning intent into action with intelligence that feels less like software and more like momentum.
+          </p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#signal">Explore the system <span>↓</span></a>
+            <a class="text-link" href="#contact">See what is possible <span>↗</span></a>
+          </div>
+        </div>
+        <div class="hero-meta reveal reveal-delay">
+          <span>Scroll to enter</span>
+          <span class="meta-line"></span>
+          <span>01 — 04</span>
+        </div>
+      </section>
+
+      <section id="signal" class="section-panel signal-panel" data-scene="1">
+        <div class="section-grid">
+          <div class="section-kicker reveal"><span>01</span><span class="rule"></span><span>The signal</span></div>
+          <div class="signal-copy reveal">
+            <p class="eyebrow">Less noise. More knowing.</p>
+            <h2>Make room for<br /><em>the right</em> things.</h2>
+            <p>
+              The best systems do not ask for more attention. They return it. ACbot brings context, decisions, and next moves into a single, lucid flow.
+            </p>
+          </div>
+          <div class="signal-stat reveal reveal-delay"><strong>∞</strong><span>possibility,<br />without the noise</span></div>
+        </div>
+      </section>
+
+      <section id="system" class="section-panel system-panel" data-scene="2">
+        <div class="system-intro reveal">
+          <div class="section-kicker"><span>02</span><span class="rule"></span><span>The system</span></div>
+          <p class="eyebrow">A quieter kind of power</p>
+          <h2>Built around<br /><em>your rhythm.</em></h2>
+        </div>
+        <div class="feature-stack">
+          <article class="feature-card reveal" data-tilt>
+            <div class="card-top"><span>01 / Focus</span><span>↗</span></div>
+            <div class="card-icon icon-focus"><span></span><span></span><span></span></div>
+            <h3>Find the thread.</h3>
+            <p>Bring scattered inputs into a view that feels clear, current, and ready for the next move.</p>
+          </article>
+          <article class="feature-card reveal reveal-delay" data-tilt>
+            <div class="card-top"><span>02 / Flow</span><span>↗</span></div>
+            <div class="card-icon icon-flow"><span></span><span></span><span></span></div>
+            <h3>Shape the momentum.</h3>
+            <p>Move from thought to execution without losing the nuance that made the idea worth having.</p>
+          </article>
+          <article class="feature-card reveal reveal-delay-2" data-tilt>
+            <div class="card-top"><span>03 / Signal</span><span>↗</span></div>
+            <div class="card-icon icon-signal"><span></span><span></span><span></span></div>
+            <h3>Stay a step ahead.</h3>
+            <p>See what is changing, what matters now, and where a small decision can create real lift.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section-panel manifesto-panel" data-scene="3">
+        <div class="manifesto-grid reveal">
+          <p class="eyebrow">A point of view</p>
+          <h2>Technology should<br />feel like <em>clarity.</em></h2>
+          <div class="manifesto-bottom">
+            <p>ACbot is an invitation to work with more signal, more agency, and more space for the parts only humans can bring.</p>
+            <span>AC / 2026</span>
+          </div>
+        </div>
+      </section>
+
+      <section id="contact" class="section-panel contact-panel" data-scene="4">
+        <div class="contact-wrap reveal">
+          <div class="section-kicker"><span>03</span><span class="rule"></span><span>Next</span></div>
+          <p class="eyebrow">The future is already moving</p>
+          <h2>Let’s make it<br /><em>meaningful.</em></h2>
+          <a class="contact-link" href="mailto:hello@acbot.ai">hello@acbot.ai <span>↗</span></a>
+          <p class="fine-print">Designed for people building what comes next.</p>
+        </div>
+        <footer class="site-footer"><span>ACbot / Adaptive intelligence</span><span>Scroll with intention</span></footer>
+      </section>
+    </main>
+
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://unpkg.com/three@0.161.0/build/three.module.js",
+          "three/addons/": "https://unpkg.com/three@0.161.0/examples/jsm/"
+        }
+      }
+    </script>
+    <script type="module" src="./script.js"></script>
+  </body>
+</html>
