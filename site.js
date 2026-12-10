@@ -591,6 +591,19 @@
       }
     });
   
+// Futuristic scroll motion with reduced-motion support.
+(function initScrollMotion(){
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const targets = document.querySelectorAll('main section, main .glass-card, main .hero-stage, footer');
+  targets.forEach((el,i) => { el.classList.add('scroll-reveal'); el.style.setProperty('--reveal-delay', Math.min(i % 6, 5) * 55 + 'ms'); });
+  if (reduce) { targets.forEach(el => el.classList.add('is-visible')); return; }
+  const observer = new IntersectionObserver(entries => entries.forEach(entry => { if(entry.isIntersecting){ entry.target.classList.add('is-visible'); observer.unobserve(entry.target); } }), {threshold:0.12, rootMargin:'0px 0px -8% 0px'});
+  targets.forEach(el => observer.observe(el));
+  const depth = document.querySelectorAll('.hero-stage, main section h1, main section h2');
+  let ticking = false;
+  const update = () => { const y = window.scrollY; depth.forEach((el,i) => el.style.setProperty('--scroll-depth', Math.max(-16, Math.min(16, (y - el.offsetTop) * 0.025) * (i % 2 ? -1 : 1)) + 'px')); ticking = false; };
+  window.addEventListener('scroll', () => { if(!ticking){ requestAnimationFrame(update); ticking = true; } }, {passive:true}); update();
+})();
 // Page navigation enhancement: preserve native links and history.
 mobileBtn.setAttribute('aria-expanded', 'false');
 mobileBtn.setAttribute('aria-controls', 'mobile-drawer');
