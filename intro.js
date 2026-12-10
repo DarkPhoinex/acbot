@@ -2,15 +2,8 @@
   const intro = document.getElementById('video-intro');
   const site = document.getElementById('intro-site');
   if (!intro || !site) return;
-  const key = 'acbot-tunnel-v3';
-  let seen = false;
-  try { seen = sessionStorage.getItem(key) === '1'; } catch {}
-  const replay = new URLSearchParams(location.search).get('intro') === 'replay';
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches || (seen && !replay)) {
-    intro.remove();
-    return;
-  }
   const video = document.getElementById('intro-film');
+  const enter = document.getElementById('intro-enter');
   const root = document.documentElement;
   const oldOverflow = root.style.overflow;
   let finished = false, revealing = false, frame, loadTimer, watchdog;
@@ -27,7 +20,6 @@
     site.inert = false;
     video.removeAttribute('src');
     video.load();
-    try { sessionStorage.setItem(key,'1'); } catch {}
   }
   function reveal() {
     if (revealing || finished) return;
@@ -35,11 +27,8 @@
     intro.classList.add('is-revealing');
     root.classList.add('intro-revealing');
     const start = performance.now();
-    const radius = Math.hypot(innerWidth, innerHeight) / 2 + 30;
     function draw(now) {
       const progress = Math.min(1,(now - start) / 1000);
-      const eased = progress * progress * (3 - 2 * progress);
-      intro.style.setProperty('--hole', (radius * eased) + 'px');
       if (progress < 1) frame = requestAnimationFrame(draw);
       else finish();
     }
@@ -57,13 +46,27 @@
   video.addEventListener('error',finish);
   video.addEventListener('ended',reveal);
   video.addEventListener('playing',() => { clearTimeout(loadTimer); cancelAnimationFrame(frame); track(); },{once:true});
-  loadTimer = setTimeout(finish,8000);
-  watchdog = setTimeout(finish,15000);
+  function armTimers() {
+    clearTimeout(loadTimer);
+    clearTimeout(watchdog);
+    loadTimer = setTimeout(finish,8000);
+    watchdog = setTimeout(finish,15000);
+  }
+  enter.addEventListener('click', () => {
+    enter.hidden = true;
+    armTimers();
+    video.muted = false;
+    video.play().catch(finish);
+  });
+  armTimers();
   video.src = './acbot-tunnel.mp4?v=3';
   video.muted = false;
-  video.play().catch(() => {
+  video.play().catch(error => {
     if (finished) return;
-    video.muted = true;
-    video.play().catch(finish);
+    if (error.name !== 'NotAllowedError') { finish(); return; }
+    clearTimeout(loadTimer);
+    clearTimeout(watchdog);
+    enter.hidden = false;
+    enter.focus({preventScroll:true});
   });
 })();
