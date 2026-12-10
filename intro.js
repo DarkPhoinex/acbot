@@ -3,7 +3,6 @@
   const site = document.getElementById('intro-site');
   if (!intro || !site) return;
   const video = document.getElementById('intro-film');
-  const enter = document.getElementById('intro-enter');
   const root = document.documentElement;
   const oldOverflow = root.style.overflow;
   let finished = false, revealing = false, frame, loadTimer, watchdog;
@@ -52,21 +51,13 @@
     loadTimer = setTimeout(finish,8000);
     watchdog = setTimeout(finish,15000);
   }
-  enter.addEventListener('click', () => {
-    enter.hidden = true;
-    armTimers();
-    video.muted = false;
-    video.play().catch(finish);
-  });
   armTimers();
   video.src = './acbot-tunnel.mp4?v=3';
   video.muted = false;
   video.play().catch(error => {
     if (finished) return;
     if (error.name !== 'NotAllowedError') { finish(); return; }
-    clearTimeout(loadTimer);
-    clearTimeout(watchdog);
-    enter.hidden = false;
-    enter.focus({preventScroll:true});
+    video.muted = true;
+    video.play().catch(finish);
   });
 })();

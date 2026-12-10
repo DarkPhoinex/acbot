@@ -1,8 +1,4 @@
 #video-intro[hidden] { display:none!important; }
-#intro-enter[hidden] { display:none!important; }
-#intro-enter { position:absolute; inset:0; width:100%; height:100%; border:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:22px; color:white; cursor:pointer; background:radial-gradient(ellipse at center,#45136088,transparent 65%); }
-#intro-enter strong { font:800 clamp(40px,8vw,84px)/1 sans-serif; letter-spacing:-.06em; }
-#intro-enter span { font:500 12px/1.4 sans-serif; letter-spacing:.2em; text-transform:uppercase; color:#ddd0ed; }
 #video-intro { position:fixed; inset:0; z-index:10001; overflow:hidden; background:#1c1c28; pointer-events:auto; }
 #intro-film { display:block; width:100%; height:100%; object-fit:cover; object-position:center; }
 .intro-running #intro-site { position:relative; z-index:10002; height:100vh; height:100dvh; overflow:hidden; opacity:0; transform:scale(.06); filter:blur(7px); transform-origin:50% 50vh; background:#080411; pointer-events:none; }
