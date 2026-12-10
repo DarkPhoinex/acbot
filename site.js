@@ -611,3 +611,5 @@ mobileBtn.setAttribute('aria-expanded', 'false');
 mobileBtn.setAttribute('aria-controls', 'mobile-drawer');
 mobileBtn.addEventListener('click', () => mobileBtn.setAttribute('aria-expanded', String(!mobileDrawer.classList.contains('hidden'))));
 document.querySelectorAll('.faq-btn').forEach(btn => { btn.setAttribute('aria-expanded','false'); btn.addEventListener('click',()=>btn.setAttribute('aria-expanded',String(btn.nextElementSibling.classList.contains('open')))); });
+
+(function cinematicIntro(){const intro=document.querySelector('.cinematic-intro');if(!intro)return;const close=()=>{intro.classList.add('is-done');setTimeout(()=>intro.remove(),1200);sessionStorage.setItem('acbot-cinematic-seen','1');};if(sessionStorage.getItem('acbot-cinematic-seen')==='1'){intro.remove();return;}document.querySelector('.cinematic-intro__skip')?.addEventListener('click',close);setTimeout(close,5200);})();
