@@ -326,7 +326,7 @@
       transform: scale(1) translateY(0);
     }
   </style>
-<link rel="stylesheet" href="./pages.css?v=dad47f3" /><link rel="icon" type="image/png" href="./logo.png"><link rel="apple-touch-icon" href="./logo.png"><link rel="stylesheet" href="./brand.css"></head>
+<link rel="stylesheet" href="./pages.css?v=dad47f3" /><link rel="icon" type="image/png" href="./logo.png"><link rel="apple-touch-icon" href="./logo.png"><link rel="stylesheet" href="./brand.css"><link rel="stylesheet" href="./intro.css?v=video1"><script src="./intro.js?v=video1" defer></script></head>
 <body data-page="index" class="font-sans selection:bg-purple-500/35 selection:text-white">
 
   <!-- Top Scroll Progress Laser -->
@@ -616,5 +616,5 @@
        APPLICATION SCRIPT
   ===================================================================== -->
   <script src="./site.js?v=dad47f3" defer></script>
-<div class="cinematic-intro" aria-hidden="true"><div class="cinematic-intro__sky"></div><div class="cinematic-intro__moon"></div><div class="cinematic-intro__canopy"></div><div class="cinematic-intro__mist cinematic-intro__mist--one"></div><div class="cinematic-intro__mist cinematic-intro__mist--two"></div><div class="cinematic-intro__title"><span class="cinematic-intro__eyebrow">A C B O T // SYSTEM ONLINE</span><strong>ACBot</strong><small>automate your game</small></div><button class="cinematic-intro__skip" type="button">skip intro</button></div></body>
+<div id="video-intro" role="dialog" aria-modal="true" aria-label="ACBot opening film" hidden><video id="intro-film" muted playsinline preload="none" aria-label="ACBot cinematic opening"></video><div class="intro-controls"><button id="intro-sound" type="button" aria-pressed="false">Sound off</button><button id="intro-skip" type="button">Skip intro <span aria-hidden="true">↗</span></button></div><button id="intro-play" type="button" hidden>Play intro</button></div></body>
 </html>
