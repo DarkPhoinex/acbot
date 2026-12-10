@@ -1,7 +1,7 @@
 (() => {
   const intro = document.getElementById('video-intro');
   if (!intro) return;
-  const key = 'acbot-video-intro-v1';
+  const key = 'acbot-video-intro-v2';
   const replay = new URLSearchParams(location.search).get('intro') === 'replay';
   let seen = false;
   try { seen = sessionStorage.getItem(key) === '1'; } catch {}
@@ -71,7 +71,7 @@
   });
   loadingTimer = setTimeout(close, 15000);
   watchdog = setTimeout(close, 60000);
-  video.src = './acbot-intro.mp4?v=1';
+  video.src = './acbot-intro.mp4?v=2';
   video.muted = true;
   video.play().catch(() => {
     clearTimeout(loadingTimer);
