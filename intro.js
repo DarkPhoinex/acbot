@@ -1,80 +1,69 @@
 (() => {
   const intro = document.getElementById('video-intro');
-  if (!intro) return;
-  const key = 'acbot-video-intro-v2';
-  const replay = new URLSearchParams(location.search).get('intro') === 'replay';
+  const site = document.getElementById('intro-site');
+  if (!intro || !site) return;
+  const key = 'acbot-tunnel-v3';
   let seen = false;
   try { seen = sessionStorage.getItem(key) === '1'; } catch {}
-  if (!replay && (seen || matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+  const replay = new URLSearchParams(location.search).get('intro') === 'replay';
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || (seen && !replay)) {
     intro.remove();
     return;
   }
   const video = document.getElementById('intro-film');
-  const sound = document.getElementById('intro-sound');
-  const skip = document.getElementById('intro-skip');
-  const play = document.getElementById('intro-play');
-  const previousFocus = document.activeElement;
-  const previousOverflow = document.documentElement.style.overflow;
-  const siblings = [...document.body.children].filter(el => el !== intro && !['SCRIPT','STYLE'].includes(el.tagName));
-  const inertBefore = siblings.map(el => el.inert);
-  let closed = false;
-  let loadingTimer;
-  let watchdog;
-  function close() {
-    if (closed) return;
-    closed = true;
-    clearTimeout(loadingTimer);
+  const root = document.documentElement;
+  const oldOverflow = root.style.overflow;
+  let finished = false, revealing = false, frame, loadTimer, watchdog;
+  function finish() {
+    if (finished) return;
+    finished = true;
+    cancelAnimationFrame(frame);
+    clearTimeout(loadTimer);
     clearTimeout(watchdog);
     video.pause();
-    intro.classList.add('is-done');
-    document.documentElement.style.overflow = previousOverflow;
-    siblings.forEach((el, i) => { el.inert = inertBefore[i]; });
-    try { sessionStorage.setItem(key, '1'); } catch {}
-    if (previousFocus && previousFocus !== document.body) previousFocus.focus();
-    else document.querySelector('header a, nav a, main a')?.focus({preventScroll:true});
-    setTimeout(() => {
-      intro.remove();
-      video.removeAttribute('src');
-      video.load();
-    }, 650);
+    intro.remove();
+    root.classList.remove('intro-running','intro-revealing');
+    root.style.overflow = oldOverflow;
+    site.inert = false;
+    video.removeAttribute('src');
+    video.load();
+    try { sessionStorage.setItem(key,'1'); } catch {}
+  }
+  function reveal() {
+    if (revealing || finished) return;
+    revealing = true;
+    intro.classList.add('is-revealing');
+    root.classList.add('intro-revealing');
+    const start = performance.now();
+    const radius = Math.hypot(innerWidth, innerHeight) / 2 + 30;
+    function draw(now) {
+      const progress = Math.min(1,(now - start) / 1000);
+      const eased = progress * progress * (3 - 2 * progress);
+      intro.style.setProperty('--hole', (radius * eased) + 'px');
+      if (progress < 1) frame = requestAnimationFrame(draw);
+      else finish();
+    }
+    frame = requestAnimationFrame(draw);
+  }
+  function track() {
+    if (finished || revealing) return;
+    if (Number.isFinite(video.duration) && video.currentTime >= video.duration - .45) reveal();
+    else frame = requestAnimationFrame(track);
   }
   intro.hidden = false;
-  document.documentElement.style.overflow = 'hidden';
-  siblings.forEach(el => { el.inert = true; });
-  skip.focus({preventScroll:true});
-  skip.addEventListener('click', close);
-  sound.addEventListener('click', () => {
-    video.muted = !video.muted;
-    sound.textContent = video.muted ? 'Sound off' : 'Sound on';
-    sound.setAttribute('aria-pressed', String(!video.muted));
-  });
-  play.addEventListener('click', () => {
-    video.muted = false;
-    sound.textContent = 'Sound on';
-    sound.setAttribute('aria-pressed','true');
-    video.play().then(() => { play.hidden = true; }).catch(close);
-  });
-  intro.addEventListener('keydown', event => {
-    if (event.key === 'Escape') close();
-    if (event.key === 'Tab') {
-      const buttons = [...intro.querySelectorAll('button')].filter(el => !el.hidden);
-      const index = buttons.indexOf(document.activeElement);
-      event.preventDefault();
-      buttons[(index + (event.shiftKey ? -1 : 1) + buttons.length) % buttons.length].focus();
-    }
-  });
-  video.addEventListener('ended', close);
-  video.addEventListener('error', close);
-  video.addEventListener('playing', () => {
-    clearTimeout(loadingTimer);
-    play.hidden = true;
-  });
-  loadingTimer = setTimeout(close, 15000);
-  watchdog = setTimeout(close, 60000);
-  video.src = './acbot-intro.mp4?v=2';
-  video.muted = true;
+  root.classList.add('intro-running');
+  root.style.overflow = 'hidden';
+  site.inert = true;
+  video.addEventListener('error',finish);
+  video.addEventListener('ended',reveal);
+  video.addEventListener('playing',() => { clearTimeout(loadTimer); cancelAnimationFrame(frame); track(); },{once:true});
+  loadTimer = setTimeout(finish,8000);
+  watchdog = setTimeout(finish,15000);
+  video.src = './acbot-tunnel.mp4?v=3';
+  video.muted = false;
   video.play().catch(() => {
-    clearTimeout(loadingTimer);
-    play.hidden = false;
+    if (finished) return;
+    video.muted = true;
+    video.play().catch(finish);
   });
 })();

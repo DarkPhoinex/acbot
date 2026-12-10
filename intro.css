@@ -1,9 +1,10 @@
-#video-intro[hidden], #intro-play[hidden] { display:none!important; }
-#video-intro { position:fixed; inset:0; z-index:10001; overflow:hidden; background:#1c1c28; color:white; opacity:1; transition:opacity .6s ease; }
-#video-intro.is-done { opacity:0; pointer-events:none; }
-#intro-film { display:block; width:100%; height:100%; object-fit:cover; object-position:50% 50%; }
-.intro-controls { position:absolute; bottom:max(24px,env(safe-area-inset-bottom)); right:max(24px,env(safe-area-inset-right)); display:flex; gap:10px; }
-.intro-controls button, #intro-play { border:1px solid #ffffff55; border-radius:999px; padding:10px 16px; color:#fff; background:#101018b3; backdrop-filter:blur(12px); font:500 12px/1.3 sans-serif; cursor:pointer; }
-.intro-controls button:hover, #intro-play:hover { background:#ffffff25; border-color:#fff; }
-#intro-play { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); }
-@media(prefers-reduced-motion:reduce) { #video-intro { transition:none; } }
+#video-intro[hidden] { display:none!important; }
+#video-intro { position:fixed; inset:0; z-index:10001; overflow:hidden; background:#1c1c28; pointer-events:auto; }
+#intro-film { display:block; width:100%; height:100%; object-fit:cover; object-position:center; }
+.intro-running #intro-site { transform:scale(.82); filter:blur(7px); transform-origin:50% 45vh; }
+.intro-revealing #intro-site { animation:site-emerge 1s cubic-bezier(.16,1,.3,1) forwards; }
+#video-intro.is-revealing { -webkit-mask-image:radial-gradient(circle at 50% 50%,transparent var(--hole,0px),#000 calc(var(--hole,0px) + 10px)); mask-image:radial-gradient(circle at 50% 50%,transparent var(--hole,0px),#000 calc(var(--hole,0px) + 10px)); }
+#video-intro.is-revealing video { animation:tunnel-exit 1s ease-in forwards; }
+@keyframes site-emerge { to { transform:scale(1); filter:blur(0); } }
+@keyframes tunnel-exit { to { transform:scale(1.25); filter:blur(5px); } }
+@media(prefers-reduced-motion:reduce) { .intro-running #intro-site { transform:none; filter:none; } }
