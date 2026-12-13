@@ -39,14 +39,14 @@
     }
   }
   function shake(h, travel, speed, emit) {
-    if (Math.abs(travel) < .2 || Math.abs(speed) < 45) return;
-    const force = Math.min(.32, Math.abs(travel) * .006) * Math.min(1, Math.abs(speed) / 650);
+    if (Math.abs(travel) < .1) return;
+    const force = 1 - Math.exp(-Math.abs(travel) / 18);
     for (let i = 0; i < h.length; i++) {
       const edge = Math.min(i, h.length - 1 - i);
       // Loose powder at the lip breaks away first; deeper piles shed more.
-      const loose = Math.max(0, h[i] - .25);
-      const mass = loose * force * (edge < 8 ? 1 : .3);
-      if (mass > .015) { h[i] -= mass; emit(i, mass); }
+      const loose = Math.max(0, h[i] - .03);
+      const mass = loose * force * (edge < 8 ? 1 : .85);
+      if (mass > .002) { const oldHeight = h[i]; h[i] -= mass; emit(i, mass, oldHeight); }
     }
   }
   // Pure numerical functions are also exercised by the local regression test.
@@ -112,9 +112,9 @@
     }
     visible.sort((a, b) => a.top - b.top);
   }
-  function fragment(x, y, mass, vx, vy, source) {
+  function fragment(x, y, mass, vx, vy, source, loose = false) {
     if (fragments.length >= (mobile ? 100 : 260)) return;
-    fragments.push({x, y, mass, vx, vy, source, life:0, r:clamp(Math.sqrt(mass), .55, 3.7), spin:random(0, 6.28)});
+    fragments.push({x, y, mass, vx, vy, source, loose, life:0, r:clamp(Math.sqrt(mass * (loose ? 2.5 : 1)), .55, loose ? 7 : 3.7), spin:random(0, 6.28)});
   }
   function collide(p, oldY, mass, source) {
     for (const s of visible) {
@@ -130,16 +130,21 @@
     clock += dt;
     for (const s of surfaces) {
       if (!s.h.length || s.previousTop < -35 || s.previousTop > height + 35) continue;
-      let carry = 0;
-      shake(s.h, scrollDelta, scrollSpeed, (i, mass) => {
+      let carry = 0, carryX = 0, carryY = 0;
+      shake(s.h, scrollDelta, scrollSpeed, (i, mass, oldHeight) => {
         carry += mass;
-        if (carry < (mobile ? .7 : .35)) return;
+        carryX += (s.left + i * s.dx) * mass;
+        carryY += (s.previousTop - oldHeight * .5) * mass;
+        if (carry < (mobile ? 3 : 2)) return;
         const direction = i < s.h.length / 2 ? -1 : 1;
         // Detached powder lags behind the moving edge, then accelerates downward.
-        fragment(s.left + i * s.dx, s.previousTop + 2, carry, direction * random(12, 48), random(12, 35), s);
-        carry = 0;
+        fragment(carryX / carry, carryY / carry, carry, direction * random(16, 55), random(0, 12), s, true);
+        carry = 0; carryX = 0; carryY = 0;
       });
-      if (carry > 0) fragment(s.left + (s.h.length - 1) * s.dx, s.previousTop + 2, carry, 22, 20, s);
+      if (carry > 0) fragment(carryX / carry, carryY / carry, carry, random(-25, 25), 8, s, true);
+      // Invalidate immediately: the detached layer must disappear from the card
+      // in the same frame that it becomes airborne.
+      if (Math.abs(scrollDelta) > .1) s.bankAt = -1000;
     }
     for (let i = 0; i < flakes.length; i++) {
       const p = flakes[i], oldY = p.y;
@@ -157,7 +162,7 @@
     }
     for (let i = fragments.length - 1; i >= 0; i--) {
       const p = fragments[i], oldY = p.y;
-      p.life += dt; p.vy += 210 * dt; p.vx *= Math.exp(-dt * .8); p.x += p.vx * dt; p.y += p.vy * dt - scrollDelta * .18;
+      p.life += dt; p.vy += 210 * dt; p.vx *= Math.exp(-dt * .8); p.x += p.vx * dt; p.y += p.vy * dt;
       if (p.y > height + 20 || p.life > 5 || (p.vy > 0 && collide(p, oldY, p.mass, p.source))) fragments.splice(i, 1);
     }
   }
