@@ -38,7 +38,7 @@
     /* =====================================================================
        3. UNIFIED 60FPS CANVAS (3D Parallax Stars, Aurora, Cursor Trails, Ripples)
     ===================================================================== */
-    (function initCanvasFX() { if(document.documentElement.dataset.season === "christmas") return;
+    (function initCanvasFX() {
       const canvas = document.getElementById('fx-canvas');
       const ctx = canvas.getContext('2d');
       let W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -350,7 +350,7 @@
       });
     });
 
-    document.querySelectorAll('.tilt-card:not(.winter-widget)').forEach(card => {
+    document.querySelectorAll('.tilt-card').forEach(card => {
       card.addEventListener('mousemove', e => {
         if (window.innerWidth < 768) return;
         const r = card.getBoundingClientRect();
