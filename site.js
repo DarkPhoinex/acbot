@@ -38,7 +38,7 @@
     /* =====================================================================
        3. UNIFIED 60FPS CANVAS (3D Parallax Stars, Aurora, Cursor Trails, Ripples)
     ===================================================================== */
-    (function initCanvasFX() {
+    (function initCanvasFX() { if (matchMedia("(pointer: coarse)").matches || innerWidth < 768) return;
       const canvas = document.getElementById('fx-canvas');
       const ctx = canvas.getContext('2d');
       let W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
