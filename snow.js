@@ -125,26 +125,37 @@
   function drawBank(s) {
     const h = s.h, y = s.top;
     if (!h.some(v => v > .08)) return;
+    // Render a compacted, low-frequency surface so individual flakes read as
+    // granular buildup instead of a row of cartoon peaks.
+    const surface = h.map((v, i) => {
+      let total = 0, weight = 0;
+      for (let k = -3; k <= 3; k++) {
+        const j = clamp(i + k, 0, h.length - 1);
+        const w = 4 - Math.abs(k);
+        total += h[j] * w; weight += w;
+      }
+      return total / weight;
+    });
     const gradient = ctx.createLinearGradient(0, y - 20, 0, y + 2);
     gradient.addColorStop(0, '#ffffff'); gradient.addColorStop(.60, '#eef3f8'); gradient.addColorStop(.85, '#cedbe7'); gradient.addColorStop(1, '#8393ac');
     ctx.beginPath(); ctx.moveTo(s.left, y);
-    for (let i = 0; i < h.length; i++) ctx.lineTo(s.left + i * s.dx, y - h[i]);
+    for (let i = 0; i < h.length; i++) ctx.lineTo(s.left + i * s.dx, y - surface[i]);
     ctx.lineTo(s.left + (h.length - 1) * s.dx, y); ctx.closePath();
     ctx.fillStyle = gradient; ctx.fill();
     ctx.save(); ctx.clip();
     // Deterministic grain remains fixed in the snow, not flickering random glitter.
     for (let i = 0; i < h.length; i++) {
       const x = s.left + i * s.dx;
-      for (let j = 0; j < Math.min(8, h[i] / 1.7); j++) {
+      for (let j = 0; j < Math.min(8, surface[i] / 1.7); j++) {
         const seed = Math.sin(i * 127.1 + j * 311.7) * 43758.5453;
         const noise = seed - Math.floor(seed);
         ctx.fillStyle = j % 3 ? '#ffffff70' : '#667b9633';
-        ctx.fillRect(x + noise * s.dx, y - h[i] + 1 + j * 1.7, .65 + noise * .55, .65);
+        ctx.fillRect(x + noise * s.dx, y - surface[i] + 1 + j * 1.7, .65 + noise * .55, .65);
       }
     }
     ctx.restore();
     ctx.beginPath();
-    for (let i = 0; i < h.length; i++) { const x = s.left + i * s.dx; i ? ctx.lineTo(x, y - h[i]) : ctx.moveTo(x, y - h[i]); }
+    for (let i = 0; i < h.length; i++) { const x = s.left + i * s.dx; i ? ctx.lineTo(x, y - surface[i]) : ctx.moveTo(x, y - surface[i]); }
     ctx.strokeStyle = '#ffffffb0'; ctx.lineWidth = .65; ctx.stroke();
   }
   function draw() {
